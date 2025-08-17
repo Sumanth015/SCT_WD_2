@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .stopwatch {
+      text-align: center;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      width: 300px;
+    }
+
+    .time {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    .buttons button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .buttons button:hover {
+      transform: scale(1.1);
+    }
+
+    .start { background: #28a745; color: white; }
+    .pause { background: #ffc107; color: black; }
+    .reset { background: #dc3545; color: white; }
+    .lap { background: #17a2b8; color: white; }
+
+    .laps {
+      margin-top: 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .laps h3 {
+      margin-bottom: 10px;
+    }
+
+    .laps ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .laps li {
+      background: rgba(255, 255, 255, 0.1);
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stopwatch">
+    <div class="time" id="time">00:00:00</div>
+    <div class="buttons">
+      <button id="startPauseBtn" class="start">Start</button>
+      <button id="lapBtn" class="lap">Lap</button>
+      <button id="resetBtn" class="reset">Reset</button>
+    </div>
+    <div class="laps">
+      <h3>Laps</h3>
+      <ul id="lapsList"></ul>
+    </div>
+  </div>
+
+  <script>
+    let timer;
+    let elapsedTime = 0;
+    let isRunning = false;
+
+    const timeDisplay = document.getElementById("time");
+    const startPauseBtn = document.getElementById("startPauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const lapBtn = document.getElementById("lapBtn");
+    const lapsList = document.getElementById("lapsList");
+
+    function formatTime(ms) {
+      let totalSeconds = Math.floor(ms / 1000);
+      let hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      let minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      let seconds = String(totalSeconds % 60).padStart(2, '0');
+      return `${hours}:${minutes}:${seconds}`;
+    }
+
+    function updateTime() {
+      elapsedTime += 100;
+      timeDisplay.textContent = formatTime(elapsedTime);
+    }
+
+    startPauseBtn.addEventListener("click", () => {
+      if (!isRunning) {
+        timer = setInterval(updateTime, 100);
+        startPauseBtn.textContent = "Pause";
+        startPauseBtn.classList.remove("start");
+        startPauseBtn.classList.add("pause");
+      } else {
+        clearInterval(timer);
+        startPauseBtn.textContent = "Start";
+        startPauseBtn.classList.remove("pause");
+        startPauseBtn.classList.add("start");
+      }
+      isRunning = !isRunning;
+    });
+
+    resetBtn.addEventListener("click", () => {
+      clearInterval(timer);
+      isRunning = false;
+      elapsedTime = 0;
+      timeDisplay.textContent = "00:00:00";
+      startPauseBtn.textContent = "Start";
+      startPauseBtn.classList.remove("pause");
+      startPauseBtn.classList.add("start");
+      lapsList.innerHTML = "";
+    });
+
+    lapBtn.addEventListener("click", () => {
+      if (elapsedTime > 0) {
+        const li = document.createElement("li");
+        li.textContent = `Lap ${lapsList.children.length + 1}: ${formatTime(elapsedTime)}`;
+        lapsList.appendChild(li);
+      }
+    });
+  </script>
+
+</body>
+</html>
